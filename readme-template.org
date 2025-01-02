@@ -1,0 +1,222 @@
+# (and (require 'orgreadme-fy) (orgreadme-fy-make-new-readme))
+# To create README.org and open it, simply C-x C-e right here ^
+#
+#+title:       Exemplify-Eval
+#+options:     prop:t  num:nil  eval:no  -:nil  toc:nil
+#+toc:         headlines t
+
+* Overview
+:PROPERTIES:
+:custom_id:          overview
+:END:
+
+Exemplify-Eval creates [[https://flandrew.srht.site/listful/sw-emacs-exemplify-ert.html][Exemplify-ERT]]–like examples.
+
+Here's what happens after running either:
+- =M-x= [[#exemplify-eval-sexp][exemplify-eval-sexp]] — with point in each of these lines, one by one, or
+- =M-x= [[#exemplify-eval-region][exemplify-eval-region]] — with point in each of these two paragraphs.
+
+From:
+#+begin_src emacs-lisp
+(* 6 7)
+(cons :a 1)
+(string= 4 2)
+(concat "a" foo "b")
+(h<-alist '((:a . 1) (:b . 2)))
+#s(hash-table data (:a 1))
+
+(h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
+#+end_src
+
+To:
+#+begin_src emacs-lisp
+(* 6 7) => 42
+(cons :a 1) => '(:a . 1)
+(string= 4 2) !!> wrong-type-argument
+(concat "a" foo "b") !!> void-variable
+(h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
+#s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
+
+(h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
+#+end_src
+
+Note that:
+
+- If the result doesn't fit in a single line, it starts in the next one, pretty-printed.
+
+- If the result is an error, you get =!!>= followed by the error type.
+
+- If the result is a hash table, it creates an =H=>= arrow followed by an [[https://flandrew.srht.site/listful/sw-emacs-xht.html#h*][xht's (h*…) form]].
+
+- If you rerun =M-x exemplify-eval-sexp=, it reevaluates and replaces the previous result.
+
+** Want to align them?
+:PROPERTIES:
+:custom_id:          want-to-align-them
+:END:
+
+If you also have the package [[https://flandrew.srht.site/listful/sw-emacs-exemplify-align.html][Exemplify-Align]], you can then quickly align all arrowheads in a paragraph or region.
+
+And you can do it all with a single command.
+
+*** The previous example
+:PROPERTIES:
+:custom_id:          the-previous-example
+:END:
+
+With point in that paragraph:
+- =M-x= [[#exemplify-eval-region-and-align][exemplify-eval-region-and-align]] creates [[https://flandrew.srht.site/listful/sw-emacs-exemplify-ert.html][Exemplify-ERT]]–like examples for every line — and then align them:
+
+#+begin_src emacs-lisp
+;; Regular results
+(* 6 7)                          => 42
+(cons :a 1)                      => '(:a . 1)
+;; Some errors
+(string= 4 2)                   !!> wrong-type-argument
+(concat "a" foo "b")            !!> void-variable
+;; Some hash tables
+(h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
+#s(hash-table data (:a 1))      H=> (h-st* 65 'eql :a 1)
+#+end_src
+
+Note that when running it on a paragraph or selected region, all comments are skipped (not eval'd).
+
+*** A larger example
+:PROPERTIES:
+:custom_id:          a-larger-example
+:END:
+
+All the results below were also created and then aligned by the same single command.
+
+#+begin_src emacs-lisp
+;;; Quoted
+;;;; Lists
+(butlast '(a b c))          => '(a b)
+(make-list 14 :a)           => '(:a :a :a :a :a :a :a :a :a :a :a :a :a :a)
+;;;; Symbols
+(type-of "foo")             => 'string
+(read "'foo")               => 'foo
+(car '(a b c))              => 'a
+;;
+;;; Unquoted
+;;;; Keywords
+(read ":a")                 => :a
+(car '(:a . 1))             => :a
+;;;; Booleans
+(integerp 42)               => t
+(integerp "foo")            => nil
+;;;; Lambdas
+(lambda (x) (+ 42 x))       => (lambda (x) (+ 42 x))
+(-cut + 42 <>)              => (lambda (D1) (+ 42 D1))
+;;;; Vectors
+(vector 'a 'b)              => [a b]
+(make-vector 14 :a)         => [:a :a :a :a :a :a :a :a :a :a :a :a :a :a]
+;;;; Strings
+(concat "a" "b" "c")        => "abc"
+(rx bol (+ (| "#" ";")))    => "^[#;]+"
+;;;; Numbers
+(- (read "42"))             => -42
+(-> 42 (* 42) (- 42))       => 1722
+float-pi                    => 3.141592653589793
+(expt 8 42)                 => 85070591730234615865843651857942052864
+;;
+;;; Hash tables
+(h<-it '(:a .  1))         H=> (h* :a 1)
+(h-t* 'eq :a 1)            H=> (h-st* 1 'eq :a 1)
+#s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
+;;
+;;; Errors
+(/ 42 0)                   !!> arith-error
+(elt [:foo :bar] 42)       !!> args-out-of-range
+(error "foo")              !!> error
+(require 'foobar)          !!> file-missing
+(read "#foo#")             !!> invalid-read-syntax
+(re-search-forward "[^}")  !!> invalid-regexp
+(throw :foo :bar)          !!> no-catch
+(expt 42 (expt 42 42))     !!> overflow-error
+(search-forward "unfoo")   !!> search-failed
+(setq :foo :bar)           !!> setting-constant
+(user-error "foo")         !!> user-error
+(foobar "quux")            !!> void-function
+(concat foobar quux)       !!> void-variable
+(cons)                     !!> wrong-number-of-arguments
+(vconcat (h*))             !!> wrong-type-argument
+#+end_src
+
+And likewise, if you reevaluate it, the results remain where they are.
+
+* Installation
+:PROPERTIES:
+:custom_id:          install
+:END:
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
+
+Having downloaded and installed the package and its dependencies, adapt the configurations below to your =init.el= file.
+
+You can access all commands through [[#exemplify-eval-do][exemplify-eval-do]] if you prefer to bind a single key.
+
+#+begin_src emacs-lisp :exports code :eval no
+(use-package exemplify-eval
+  :bind ("C-x e" . exemplify-eval-do))  ; or any key you prefer
+#+end_src
+
+Alternatively, if you don’t have =use-package=:
+#+begin_src emacs-lisp :exports code :eval no
+(require exemplify-eval)
+#+end_src
+
+and bind accordingly.
+
+* Summary of callables
+:PROPERTIES:
+:custom_id:          summary-of-callables
+:END:
+
+Here's an overview of this package's callables (all of which are interactive):
+
+#+begin_src emacs-lisp :exports results :results raw
+(orgreadme-fy-libfile->orgstr
+ "exemplify-eval.el"
+ (list :output-type   'table
+       :describe-fun #'exemplify-eval--describe
+       :include-pred  (lambda (fun) (s-match "^exemplify-eval-[^-]" fun))))
+#+end_src
+
+They're described in more detail below.
+
+#+begin_src emacs-lisp :exports results :results raw
+(orgreadme-fy-libfile->orgstr
+ "exemplify-eval.el"
+ (list :root-level            1
+       :output-type   'describe
+       :describe-fun #'exemplify-eval--describe
+       :include-pred  (lambda (fun) (s-match "^exemplify-eval-[^-]" fun))
+       :only-with-examples  nil))
+#+end_src
+* Contributing
+:PROPERTIES:
+:custom_id:          contributing
+:END:
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
+
+* News
+:PROPERTIES:
+:custom_id:          news
+:END:
+** 0.1.0
+*** Release
+
+* License
+:PROPERTIES:
+:custom_id:          license
+:END:
+This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
+
+Therefore, license and copyright information can be found in:
+- each file's comment header, or
+- an adjacent file of the same name with the additional extension =.license=, or
+- the =.reuse/dep5= file
+
+The full text of the licenses can be found in the =LICENSES= subdirectory.
