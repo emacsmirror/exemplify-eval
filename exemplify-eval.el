@@ -1,4 +1,4 @@
-;;; exemplify-eval.el --- Eval and arrowify examples -*- lexical-binding: t -*-
+;;; exemplify-eval.el --- Create arrowified examples from sexps -*- lexical-binding: t -*-
 
 ;; SPDX-FileCopyrightText: © flandrew <https://flandrew.srht.site/listful>
 
