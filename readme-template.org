@@ -13,8 +13,8 @@
 Exemplify-Eval creates [[https://flandrew.srht.site/listful/sw-emacs-exemplify-ert.html][Exemplify-ERT]]–like examples.
 
 Here's what happens after running either:
-- =M-x= [[#exemplify-eval-sexp][exemplify-eval-sexp]] — with point in each of these lines, one by one, or
-- =M-x= [[#exemplify-eval-region][exemplify-eval-region]] — with point in each of these two paragraphs.
+- =M-x= [[#exemplify-eval-arrowify-sexp][exemplify-eval-arrowify-sexp]] — with point in each of these lines, one by one, or
+- =M-x= [[#exemplify-eval-arrowify-region][exemplify-eval-arrowify-region]] — with point in each of these two paragraphs.
 
 From:
 #+begin_src emacs-lisp
@@ -65,7 +65,7 @@ And you can do it all with a single command.
 :END:
 
 With point in that paragraph:
-- =M-x= [[#exemplify-eval-region-and-align][exemplify-eval-region-and-align]] creates [[https://flandrew.srht.site/listful/sw-emacs-exemplify-ert.html][Exemplify-ERT]]–like examples for every line — and then align them:
+- =M-x= [[#exemplify-eval-arrowify-region-and-align][exemplify-eval-arrowify-region-and-align]] creates [[https://flandrew.srht.site/listful/sw-emacs-exemplify-ert.html][Exemplify-ERT]]–like examples for every line — and then align them:
 
 #+begin_src emacs-lisp
 ;; Regular results
