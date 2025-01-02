@@ -35,6 +35,11 @@ To:
 #s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
 
 (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
+H=> (h* :a 1
+        :b 2
+        :c 3
+        :d 4
+        :e 5)
 #+end_src
 
 Note that:
@@ -83,7 +88,7 @@ Note that when running it on a paragraph or selected region, all comments are sk
 :custom_id:          a-larger-example
 :END:
 
-All the results below were also created and then aligned by the same single command.
+All the results below were also created by the same single command.
 
 #+begin_src emacs-lisp :exports code :eval no
 ;;; Quoted
