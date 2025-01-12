@@ -203,9 +203,9 @@ They're described in more detail below.
 
 Commands to create or remove arrowified evaluations.
 
-| Dispatcher | All creation and removal actions under a single command |
-| Arrowify   | Create Exemplify-ERT–like evaluations                   |
-| Dearrowify | Remove Exemplify-ERT–like evaluations                   |
+| Dispatcher | All creation and removal actions under one command |
+| Arrowify   | Create Exemplify-ERT–like evaluations              |
+| Dearrowify | Remove Exemplify-ERT–like evaluations              |
 
 *** Core
 

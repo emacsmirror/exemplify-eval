@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2024-09-29
-;; Updated:   2025-01-02
+;; Updated:   2025-01-12
 ;; Keywords:  convenience, lisp
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.1.1
+;; Package-Version:  0.1.1.1-git
 ;; Package-Requires: ((emacs "25.1") (xht "1.0.6"))
 ;;---------------------------------------------------------------------------
 
@@ -126,25 +126,26 @@
 
 
 ;;;; Functions
+;;;;; Description macro
 
 (defmacro exemplify-eval--describe (str)
   "Describe with string STR the contents under this heading.
 Think of it as a docstring for the headings of your elisp files.
-
 For the full docstring, look for ‘orgreadme-fy-describe’ in the
 package ‘orgreadme-fy’."
   (declare (indent 0))
   (unless (stringp str)
     (user-error "‘exemplify-eval--describe’ must receive a string")))
 
+
 ;;;;; Arrowify or dearrowify
 
 (exemplify-eval--describe
   "Commands to create or remove arrowified evaluations.
 
-| Dispatcher | All creation and removal actions under a single command |
-| Arrowify   | Create Exemplify-ERT–like evaluations                   |
-| Dearrowify | Remove Exemplify-ERT–like evaluations                   |")
+| Dispatcher | All creation and removal actions under one command |
+| Arrowify   | Create Exemplify-ERT–like evaluations              |
+| Dearrowify | Remove Exemplify-ERT–like evaluations              |")
 
 ;;;;;; Core
 ;;;;;;; Dispatcher
