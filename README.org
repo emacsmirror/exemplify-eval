@@ -119,6 +119,8 @@ All the results below were also created by the same single command.
 ;;;; Numbers
 (- (read "42"))             => -42
 (-> 42 (* 42) (- 42))       => 1722
+(/ 1.0 0)                   => 1.0e+INF
+(sqrt -1)                   => -0.0e+NaN
 float-pi                    => 3.141592653589793
 (expt 8 42)                 => 85070591730234615865843651857942052864
 ;;
@@ -128,8 +130,8 @@ float-pi                    => 3.141592653589793
 #s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
 ;;
 ;;; Errors
-(/ 42 0)                   !!> arith-error
 (elt [:foo :bar] 42)       !!> args-out-of-range
+(/ 42 0)                   !!> arith-error
 (error "foo")              !!> error
 (require 'foobar)          !!> file-missing
 (read "#foo#")             !!> invalid-read-syntax
@@ -142,7 +144,7 @@ float-pi                    => 3.141592653589793
 (foobar "quux")            !!> void-function
 (concat foobar quux)       !!> void-variable
 (cons)                     !!> wrong-number-of-arguments
-(vconcat (h*))             !!> wrong-type-argument
+(vconcat 42)               !!> wrong-type-argument
 #+end_src
 
 And likewise, if you reevaluate it, the results remain where they are.
