@@ -5,6 +5,26 @@
 #+options: prop:t  num:nil  eval:no  -:nil  toc:nil  timestamp:nil
 #+toc:     headlines t
 
+* Meta
+:PROPERTIES:
+:custom_id:          meta
+:END:
+
+** Compact tree-structured view of functions
+:PROPERTIES:
+:custom_id:          compact-tree-structured-view-of-functions
+:END:
+
+If you're seeing this as =README.org= (instead of html), you can:
+
+1. put point at the beginning of the =Functions= heading;
+2. maybe =C-l= (=recenter-top-bottom=) to put it near the top of the screen;
+3. and then press =C-c C-k= (=outline-show-branches=).
+
+You'll then have a compact tree-structured view of all the functions.
+
+To navigate these trees and Org files in general, I wholeheartedly recommend you try the commands =fold-and-focus-previous= and =fold-and-focus-next= from my Fold and Focus package. [[https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html#regular][See here]] how it looks like.
+
 * Overview
 :PROPERTIES:
 :custom_id:          overview
