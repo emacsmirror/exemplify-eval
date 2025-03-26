@@ -237,6 +237,24 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
+** 0.2.0 (unreleased — not yet tagged)
+*** Exemplify-Eval News
+This release brings a new customizable variable and the possibility of using the native hash table format in evaluations.
+**** New features
+***** New customizable variable
+****** =exemplify-eval-use-xht=
+
+With it you can specify the format of evaluated hash tables: =(h*…)= or =#s(hash-table…)=.
+
+The former, which is the default, depends on =xht= being installed.
+The latter is the native format, and doesn't depend on =xht=.
+
+This variable will be ignored if =xht= cannot be required, in which case native format is used.
+
+In Emacs 30, the printed representation of hash tables has been much simplified.
+As a result, using it in evaluations is no longer as noisy and awkward as it used to be.
+
+So although =(h*…)= is still much more compact, the native format is now offered as an alternative.
 ** 0.1.0
 *** Release
 
