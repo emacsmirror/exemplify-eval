@@ -53,6 +53,8 @@ Note that:
 
 - If the result is a hash table, it creates an =H=>= arrow followed by an [[https://flandrew.srht.site/listful/sw-emacs-xht.html#h*][xht's (h*…) form]].
 
+  However, if the customizable variable =exemplify-eval-use-xht= is =nil=, or if =xht= isn't installed, the native hash table format =#s(hash-table…)= is used instead.
+
 - If you rerun =M-x exemplify-eval-sexp=, it reevaluates and replaces the previous result.
 
 ** Want to align them?
@@ -151,6 +153,30 @@ float-pi                    => 3.141592653589793
 #+end_src
 
 And likewise, if you reevaluate it, the results remain where they are.
+
+** Setting the hash table evaluation format
+:PROPERTIES:
+:custom_id:          setting-the-hash-table-evaluation-format
+:END:
+
+Note that if the customizable variable =exemplify-eval-use-xht= is =nil=, the hash tables examples above will look like this instead:
+
+#+begin_src emacs-lisp
+;;; Hash tables
+(make-hash-table :test 'equal)  => #s(hash-table test equal)              ; Emacs 30
+(h<-it '(a . 42))               => #s(hash-table test equal data (a 42))  ; Emacs 30
+#+end_src
+
+You can make this choice buffer-local.
+
+For example, say you prefer to use =xht='s =(h*…)= format, but in that one buffer you'd rather use native.
+Just run in that buffer (where =M-:= is =eval-expression=):
+
+  =M-: (setq-local exemplify-eval-use-xht nil) RET=
+
+Alternatively:
+
+  =M-x add-file-local-variable RET exemplify-eval-use-xht RET nil RET=
 
 * Installation
 :PROPERTIES:

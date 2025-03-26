@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2024-09-29
-;; Updated:   2025-01-12
+;; Updated:   2025-03-26
 ;; Keywords:  convenience, lisp
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.1.1.1
+;; Package-Version:  0.2-git
 ;; Package-Requires: ((emacs "25.1") (xht "1.0.6"))
 ;;---------------------------------------------------------------------------
 
@@ -49,6 +49,9 @@
 ;;           :c 3
 ;;           :d 4
 ;;           :e 5)
+;;
+;; The native hash table format can also be used instead of xht's:
+;;   (make-hash-table) => #s(hash-table)
 ;;
 ;; These examples can double as ERT tests when used with Exemplify-ERT.
 ;;
@@ -110,6 +113,24 @@
   :link  '(emacs-library-link :tag "Lisp file" "exemplify-eval.el")
   :link  `(file-link :tag "README.org" ,exemplify-eval--readme-org)
   :link  `(url-link  :tag "Homepage"   ,exemplify-eval--homepage))
+
+(defcustom exemplify-eval-use-xht t
+  "Whether to use xht when evaluating hash tables.
+
+If t, use xht's (h*…) format and H=> arrows.
+If nil, use native #s(hash-table…) format and => arrows.
+
+The following example shows what the evaluation inserted would look like
+in Emacs 30 (where printed representation of native format is much
+simplified) if this customizable variable is t or nil, respectively:
+
+  (make-hash-table) H=> (h*)
+  (make-hash-table)  => #s(hash-table)
+
+If xht cannot be required, this variable will have no effect, and the
+evaluation will fall back to using native format."
+  :package-version '(exemplify-eval "0.2.0")
+  :type 'boolean)
 
 
 ;;;; Other variables
@@ -214,7 +235,8 @@ inside previous evaluation results)."
           read    ; eval of last sexp (or error type as string)
           last    ; last sexp as string
           slen    ; length of ‘last’ (or of error string)
-          type    ; ‘h-type’ of last sexp, or :error
+          xhtp    ; whether to use xht for hash table evaluations
+          type    ; if error :err; elif xhtp, the ‘h-type’ of last sexp
           before  ; possible space before the arrow
           arrow   ; arrow as string
           after   ; possible space after the arrow, and maybe a [']
@@ -226,7 +248,8 @@ inside previous evaluation results)."
           (setq read (eval-last-sexp nil)
                 last (format "%s" read)  ; str
                 slen (length last)
-                type (h-type read))
+                xhtp (exemplify-eval--use-xht-p)
+                type (when xhtp (h-type read)))
         (error (setq read (format "%s" (car err))
                      slen (length read)
                      type :err)))
@@ -335,6 +358,11 @@ sexps, or starting with an arrow."
 
 
 ;;;;;; Helpers
+
+(defun exemplify-eval--use-xht-p ()
+  "Decide whether xht will be used for hash table evaluations."
+  (and exemplify-eval-use-xht
+       (require 'xht nil 'noerror)))
 
 (defun exemplify-eval--choose ()
   "Show options to choose from."
