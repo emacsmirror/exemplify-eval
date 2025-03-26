@@ -1,9 +1,9 @@
 # (and (require 'orgreadme-fy) (orgreadme-fy-make-new-readme))
 # To create README.org and open it, simply C-x C-e right here ^
 #
-#+title:       Exemplify-Eval
-#+options:     prop:t  num:nil  eval:no  -:nil  toc:nil
-#+toc:         headlines t
+#+title:   Exemplify-Eval
+#+options: prop:t  num:nil  eval:no  -:nil  toc:nil  timestamp:nil
+#+toc:     headlines t
 
 * Overview
 :PROPERTIES:
