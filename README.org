@@ -1,6 +1,26 @@
+#+options: prop:nil  num:nil  eval:no  -:nil  toc:nil  timestamp:nil
 #+title: Exemplify-Eval
-#+options: prop:nil  num:nil  eval:no  -:nil  toc:nil
 #+toc: headlines t
+
+* Meta
+:PROPERTIES:
+:custom_id:          meta
+:END:
+
+** Compact tree-structured view of functions
+:PROPERTIES:
+:custom_id:          compact-tree-structured-view-of-functions
+:END:
+
+If you're seeing this as =README.org= (instead of html), you can:
+
+1. put point at the beginning of the =Functions= heading;
+2. maybe =C-l= (=recenter-top-bottom=) to put it near the top of the screen;
+3. and then press =C-c C-k= (=outline-show-branches=).
+
+You'll then have a compact tree-structured view of all the functions.
+
+To navigate these trees and Org files in general, I wholeheartedly recommend you try the commands =fold-and-focus-previous= and =fold-and-focus-next= from my Fold and Focus package. [[https://flandrew.srht.site/listful/sw-emacs-fold-and-focus.html#regular][See here]] how it looks like.
 
 * Overview
 :PROPERTIES:
@@ -20,7 +40,7 @@ From:
 (string= 4 2)
 (concat "a" foo "b")
 (h<-alist '((:a . 1) (:b . 2)))
-#s(hash-table data (:a 1))
+#s(hash-table test equal data (:a 1))
 
 (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
 #+end_src
@@ -32,7 +52,7 @@ To:
 (string= 4 2) !!> wrong-type-argument
 (concat "a" foo "b") !!> void-variable
 (h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
-#s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
+#s(hash-table test equal data (:a 1)) H=> (h* :a 1)
 
 (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
 H=> (h* :a 1
@@ -49,6 +69,8 @@ Note that:
 - If the result is an error, you get =!!>= followed by the error type.
 
 - If the result is a hash table, it creates an =H=>= arrow followed by an [[https://flandrew.srht.site/listful/sw-emacs-xht.html#h*][xht's (h*…) form]].
+
+  However, if the customizable variable =exemplify-eval-use-xht= is =nil=, or if =xht= isn't installed, the native hash table format =#s(hash-table…)= is used instead.
 
 - If you rerun =M-x exemplify-eval-sexp=, it reevaluates and replaces the previous result.
 
@@ -71,14 +93,14 @@ With point in that paragraph:
 
 #+begin_src emacs-lisp :exports code :eval no
 ;; Regular results
-(* 6 7)                          => 42
-(cons :a 1)                      => '(:a . 1)
+(* 6 7)                                => 42
+(cons :a 1)                            => '(:a . 1)
 ;; Some errors
-(string= 4 2)                   !!> wrong-type-argument
-(concat "a" foo "b")            !!> void-variable
+(string= 4 2)                         !!> wrong-type-argument
+(concat "a" foo "b")                  !!> void-variable
 ;; Some hash tables
-(h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
-#s(hash-table data (:a 1))      H=> (h-st* 65 'eql :a 1)
+(h<-alist '((:a . 1) (:b . 2)))       H=> (h* :a 1 :b 2)
+#s(hash-table test equal data (:a 1)) H=> (h* :a 1)
 #+end_src
 
 Note that when running it on a paragraph or selected region, all comments are skipped (not eval'd).
@@ -93,61 +115,84 @@ All the results below were also created by the same single command.
 #+begin_src emacs-lisp :exports code :eval no
 ;;; Quoted
 ;;;; Lists
-(butlast '(a b c))          => '(a b)
-(make-list 14 :a)           => '(:a :a :a :a :a :a :a :a :a :a :a :a :a :a)
+(butlast '(a b c))              => '(a b)
+(make-list 12 :a)               => '(:a :a :a :a :a :a :a :a :a :a :a :a)
 ;;;; Symbols
-(type-of "foo")             => 'string
-(read "'foo")               => 'foo
-(car '(a b c))              => 'a
+(type-of "foo")                 => 'string
+(read "'foo")                   => 'foo
+(car '(a b c))                  => 'a
 ;;
 ;;; Unquoted
 ;;;; Keywords
-(read ":a")                 => :a
-(car '(:a . 1))             => :a
+(read ":a")                     => :a
+(car '(:a . 1))                 => :a
 ;;;; Booleans
-(integerp 42)               => t
-(integerp "foo")            => nil
+(integerp 42)                   => t
+(integerp "foo")                => nil
 ;;;; Lambdas
-(lambda (x) (+ 42 x))       => (lambda (x) (+ 42 x))
-(-cut + 42 <>)              => (lambda (D1) (+ 42 D1))
+(lambda (x) (+ 42 x))           => #[(x) ((+ 42 x)) nil]    ; Emacs 30
+(-cut + 42 <>)                  => #[(D1) ((+ 42 D1)) nil]  ; Emacs 30
 ;;;; Vectors
-(vector 'a 'b)              => [a b]
-(make-vector 14 :a)         => [:a :a :a :a :a :a :a :a :a :a :a :a :a :a]
+(vector 'a 'b)                  => [a b]
+(make-vector 12 :a)             => [:a :a :a :a :a :a :a :a :a :a :a :a]
 ;;;; Strings
-(concat "a" "b" "c")        => "abc"
-(rx bol (+ (| "#" ";")))    => "^[#;]+"
+(concat "a" "b" "c")            => "abc"
+(rx bol (+ (| "#" ";")))        => "^[#;]+"
 ;;;; Numbers
-(- (read "42"))             => -42
-(-> 42 (* 42) (- 42))       => 1722
-(/ 1.0 0)                   => 1.0e+INF
-(sqrt -1)                   => -0.0e+NaN
-float-pi                    => 3.141592653589793
-(expt 8 42)                 => 85070591730234615865843651857942052864
+(- (read "42"))                 => -42
+(-> 42 (* 42) (- 42))           => 1722
+(/ 1.0 0)                       => 1.0e+INF
+(sqrt -1)                       => -0.0e+NaN
+float-pi                        => 3.141592653589793
+(expt 8 42)                     => 85070591730234615865843651857942052864
 ;;
 ;;; Hash tables
-(h<-it '(:a .  1))         H=> (h* :a 1)
-(h-t* 'eq :a 1)            H=> (h-st* 1 'eq :a 1)
-#s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
+(make-hash-table :test 'equal) H=> (h*)
+(h<-it '(a . 42))              H=> (h* 'a 42)
 ;;
 ;;; Errors
-(elt [:foo :bar] 42)       !!> args-out-of-range
-(/ 42 0)                   !!> arith-error
-(error "foo")              !!> error
-(require 'foobar)          !!> file-missing
-(read "#foo#")             !!> invalid-read-syntax
-(re-search-forward "[^}")  !!> invalid-regexp
-(throw :foo :bar)          !!> no-catch
-(expt 42 (expt 42 42))     !!> overflow-error
-(search-forward "unfoo")   !!> search-failed
-(setq :foo :bar)           !!> setting-constant
-(user-error "foo")         !!> user-error
-(foobar "quux")            !!> void-function
-(concat foobar quux)       !!> void-variable
-(cons)                     !!> wrong-number-of-arguments
-(vconcat 42)               !!> wrong-type-argument
+(elt [:foo :bar] 42)           !!> args-out-of-range
+(/ 42 0)                       !!> arith-error
+(error "foo")                  !!> error
+(require 'foobar)              !!> file-missing
+(read "#foo#")                 !!> invalid-read-syntax
+(re-search-forward "[^}")      !!> invalid-regexp
+(throw :foo :bar)              !!> no-catch
+(expt 42 (expt 42 42))         !!> overflow-error
+(search-forward "unfoo")       !!> search-failed
+(setq :foo :bar)               !!> setting-constant
+(user-error "foo")             !!> user-error
+(foobar "quux")                !!> void-function
+(concat foobar quux)           !!> void-variable
+(cons)                         !!> wrong-number-of-arguments
+(vconcat 42)                   !!> wrong-type-argument
 #+end_src
 
 And likewise, if you reevaluate it, the results remain where they are.
+
+** Setting the hash table evaluation format
+:PROPERTIES:
+:custom_id:          setting-the-hash-table-evaluation-format
+:END:
+
+Note that if the customizable variable =exemplify-eval-use-xht= is =nil=, the hash tables examples above will look like this instead:
+
+#+begin_src emacs-lisp :exports code :eval no
+;;; Hash tables
+(make-hash-table :test 'equal)  => #s(hash-table test equal)              ; Emacs 30
+(h<-it '(a . 42))               => #s(hash-table test equal data (a 42))  ; Emacs 30
+#+end_src
+
+You can make this choice buffer-local.
+
+For example, say you prefer to use =xht='s =(h*…)= format, but in that one buffer you'd rather use native.
+Just run in that buffer (where =M-:= is =eval-expression=):
+
+=M-: (setq-local exemplify-eval-use-xht nil) RET=
+
+Alternatively:
+
+=M-x add-file-local-variable RET exemplify-eval-use-xht RET nil RET=
 
 * Installation
 :PROPERTIES:
@@ -165,9 +210,9 @@ You can access all commands through [[#exemplify-eval-do][exemplify-eval-do]] if
   :bind ("C-x e" . exemplify-eval-do))  ; or any key you prefer
 #+end_src
 
-Alternatively, if you don’t have =use-package=:
+Alternatively, if you don't have =use-package=:
 #+begin_src emacs-lisp :exports code :eval no
-(require exemplify-eval)
+(require 'exemplify-eval)
 #+end_src
 
 and bind accordingly.
@@ -357,7 +402,32 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
+
+** 0.2.0 (unreleased — not yet tagged)
+
+*** Exemplify-Eval News
+This release brings a new customizable variable and the possibility of using the native hash table format in evaluations.
+
+**** New features
+
+***** New customizable variable
+
+****** =exemplify-eval-use-xht=
+
+With it you can specify the format of evaluated hash tables: =(h*…)= or =#s(hash-table…)=.
+
+The former, which is the default, depends on =xht= being installed.
+The latter is the native format, and doesn't depend on =xht=.
+
+This variable will be ignored if =xht= cannot be required, in which case native format is used.
+
+In Emacs 30, the printed representation of hash tables has been much simplified.
+As a result, using it in evaluations is no longer as noisy and awkward as it used to be.
+
+So although =(h*…)= is still much more compact, the native format is now offered as an alternative.
+
 ** 0.1.0
+
 *** Release
 
 * License
