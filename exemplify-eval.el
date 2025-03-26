@@ -35,13 +35,16 @@
 ;; From this:
 ;;   (* 6 7)
 ;;   (cons :a 1)
-;;   #s(hash-table data (:a 1))
+;;   (vector 'a 'b 'c)
+;;   (make-hash-table)
 ;;   (h<-alist '((:a . 1) (:b . 2)))
 ;;   (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
 ;;
 ;; To this:
 ;;   (* 6 7) => 42
 ;;   (cons :a 1) => '(:a . 1)
+;;   (vector 'a 'b 'c) => [a b c]
+;;   (make-hash-table) H=> (h*)
 ;;   (h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
 ;;   (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
 ;;   H=> (h* :a 1
