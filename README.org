@@ -403,7 +403,7 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :custom_id:          news
 :END:
 
-** 0.2.0 (unreleased — not yet tagged)
+** 0.2.0
 
 *** Exemplify-Eval News
 This release brings a new customizable variable and the possibility of using the native hash table format in evaluations.
