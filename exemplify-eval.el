@@ -10,7 +10,7 @@
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
 ;; Package-Version:  0.2-git
-;; Package-Requires: ((emacs "25.1") (xht "1.0.6"))
+;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
 ;; SPDX-License-Identifier: GPL-3.0-or-later
@@ -76,7 +76,6 @@
 ;;;; Libraries
 
 (require 'pp)
-(require 'xht)       ; <---also by the author of this package
 (require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-homepage’, ‘lm-version’, ‘lm-header’
 
 
@@ -261,9 +260,8 @@ inside previous evaluation results)."
                      (pcase type
                        (:ht (setq slen (length (h-h*-cm-str read)))))
                      (let* ((alen (length arrow))
-                            (olen (-> (point)
-                                      (- (line-beginning-position))
-                                      (+ 1 alen 2 slen))))
+                            (olen (+ (- (point) (line-beginning-position))
+                                     1 alen 2 slen)))
                        (> olen (window-width)))))
       ;; Insert sexp
       (save-excursion
@@ -372,7 +370,7 @@ sexps, or starting with an arrow."
                 "5. Dearrowify sexp"
                 "6. Dearrowify region"
                 "> "))
-         (str (s-join "\n" str))
+         (str (mapconcat #'identity str "\n"))
          (chr '(?1 ?2 ?3 ?5 ?6)))
     (read (string (read-char-choice str chr)))))
 
