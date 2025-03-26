@@ -193,9 +193,9 @@ You can access all commands through [[#exemplify-eval-do][exemplify-eval-do]] if
   :bind ("C-x e" . exemplify-eval-do))  ; or any key you prefer
 #+end_src
 
-Alternatively, if you don’t have =use-package=:
+Alternatively, if you don't have =use-package=:
 #+begin_src emacs-lisp :exports code :eval no
-(require exemplify-eval)
+(require 'exemplify-eval)
 #+end_src
 
 and bind accordingly.
