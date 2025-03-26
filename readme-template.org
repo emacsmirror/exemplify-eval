@@ -23,7 +23,7 @@ From:
 (string= 4 2)
 (concat "a" foo "b")
 (h<-alist '((:a . 1) (:b . 2)))
-#s(hash-table data (:a 1))
+#s(hash-table test equal data (:a 1))
 
 (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
 #+end_src
@@ -35,7 +35,7 @@ To:
 (string= 4 2) !!> wrong-type-argument
 (concat "a" foo "b") !!> void-variable
 (h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
-#s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
+#s(hash-table test equal data (:a 1)) H=> (h* :a 1)
 
 (h<-alist '((:a . 1) (:b . 2) (:c . 3) (:d . 4) (:e . 5)))
 H=> (h* :a 1
@@ -76,14 +76,14 @@ With point in that paragraph:
 
 #+begin_src emacs-lisp
 ;; Regular results
-(* 6 7)                          => 42
-(cons :a 1)                      => '(:a . 1)
+(* 6 7)                                => 42
+(cons :a 1)                            => '(:a . 1)
 ;; Some errors
-(string= 4 2)                   !!> wrong-type-argument
-(concat "a" foo "b")            !!> void-variable
+(string= 4 2)                         !!> wrong-type-argument
+(concat "a" foo "b")                  !!> void-variable
 ;; Some hash tables
-(h<-alist '((:a . 1) (:b . 2))) H=> (h* :a 1 :b 2)
-#s(hash-table data (:a 1))      H=> (h-st* 65 'eql :a 1)
+(h<-alist '((:a . 1) (:b . 2)))       H=> (h* :a 1 :b 2)
+#s(hash-table test equal data (:a 1)) H=> (h* :a 1)
 #+end_src
 
 Note that when running it on a paragraph or selected region, all comments are skipped (not eval'd).
@@ -98,58 +98,57 @@ All the results below were also created by the same single command.
 #+begin_src emacs-lisp
 ;;; Quoted
 ;;;; Lists
-(butlast '(a b c))          => '(a b)
-(make-list 14 :a)           => '(:a :a :a :a :a :a :a :a :a :a :a :a :a :a)
+(butlast '(a b c))              => '(a b)
+(make-list 12 :a)               => '(:a :a :a :a :a :a :a :a :a :a :a :a)
 ;;;; Symbols
-(type-of "foo")             => 'string
-(read "'foo")               => 'foo
-(car '(a b c))              => 'a
+(type-of "foo")                 => 'string
+(read "'foo")                   => 'foo
+(car '(a b c))                  => 'a
 ;;
 ;;; Unquoted
 ;;;; Keywords
-(read ":a")                 => :a
-(car '(:a . 1))             => :a
+(read ":a")                     => :a
+(car '(:a . 1))                 => :a
 ;;;; Booleans
-(integerp 42)               => t
-(integerp "foo")            => nil
+(integerp 42)                   => t
+(integerp "foo")                => nil
 ;;;; Lambdas
-(lambda (x) (+ 42 x))       => (lambda (x) (+ 42 x))
-(-cut + 42 <>)              => (lambda (D1) (+ 42 D1))
+(lambda (x) (+ 42 x))           => #[(x) ((+ 42 x)) nil]    ; Emacs 30
+(-cut + 42 <>)                  => #[(D1) ((+ 42 D1)) nil]  ; Emacs 30
 ;;;; Vectors
-(vector 'a 'b)              => [a b]
-(make-vector 14 :a)         => [:a :a :a :a :a :a :a :a :a :a :a :a :a :a]
+(vector 'a 'b)                  => [a b]
+(make-vector 12 :a)             => [:a :a :a :a :a :a :a :a :a :a :a :a]
 ;;;; Strings
-(concat "a" "b" "c")        => "abc"
-(rx bol (+ (| "#" ";")))    => "^[#;]+"
+(concat "a" "b" "c")            => "abc"
+(rx bol (+ (| "#" ";")))        => "^[#;]+"
 ;;;; Numbers
-(- (read "42"))             => -42
-(-> 42 (* 42) (- 42))       => 1722
-(/ 1.0 0)                   => 1.0e+INF
-(sqrt -1)                   => -0.0e+NaN
-float-pi                    => 3.141592653589793
-(expt 8 42)                 => 85070591730234615865843651857942052864
+(- (read "42"))                 => -42
+(-> 42 (* 42) (- 42))           => 1722
+(/ 1.0 0)                       => 1.0e+INF
+(sqrt -1)                       => -0.0e+NaN
+float-pi                        => 3.141592653589793
+(expt 8 42)                     => 85070591730234615865843651857942052864
 ;;
 ;;; Hash tables
-(h<-it '(:a .  1))         H=> (h* :a 1)
-(h-t* 'eq :a 1)            H=> (h-st* 1 'eq :a 1)
-#s(hash-table data (:a 1)) H=> (h-st* 65 'eql :a 1)
+(make-hash-table :test 'equal) H=> (h*)
+(h<-it '(a . 42))              H=> (h* 'a 42)
 ;;
 ;;; Errors
-(elt [:foo :bar] 42)       !!> args-out-of-range
-(/ 42 0)                   !!> arith-error
-(error "foo")              !!> error
-(require 'foobar)          !!> file-missing
-(read "#foo#")             !!> invalid-read-syntax
-(re-search-forward "[^}")  !!> invalid-regexp
-(throw :foo :bar)          !!> no-catch
-(expt 42 (expt 42 42))     !!> overflow-error
-(search-forward "unfoo")   !!> search-failed
-(setq :foo :bar)           !!> setting-constant
-(user-error "foo")         !!> user-error
-(foobar "quux")            !!> void-function
-(concat foobar quux)       !!> void-variable
-(cons)                     !!> wrong-number-of-arguments
-(vconcat 42)               !!> wrong-type-argument
+(elt [:foo :bar] 42)           !!> args-out-of-range
+(/ 42 0)                       !!> arith-error
+(error "foo")                  !!> error
+(require 'foobar)              !!> file-missing
+(read "#foo#")                 !!> invalid-read-syntax
+(re-search-forward "[^}")      !!> invalid-regexp
+(throw :foo :bar)              !!> no-catch
+(expt 42 (expt 42 42))         !!> overflow-error
+(search-forward "unfoo")       !!> search-failed
+(setq :foo :bar)               !!> setting-constant
+(user-error "foo")             !!> user-error
+(foobar "quux")                !!> void-function
+(concat foobar quux)           !!> void-variable
+(cons)                         !!> wrong-number-of-arguments
+(vconcat 42)                   !!> wrong-type-argument
 #+end_src
 
 And likewise, if you reevaluate it, the results remain where they are.
