@@ -314,11 +314,10 @@ inside previous evaluation results)."
                      (and 1line?
                           (not (exemplify-eval--prev-str-p "\s"))
                           "\s"))
-            after  (concat "\s"
-                           (pcase type
-                             (:err) (:ht) ;nil
-                             (_ (when (exemplify-eval--quotable-p read)
-                                  "'"))))
+            after  (concat "\s" (pcase type
+                                  (:err) (:ht) ;nil
+                                  (_ (when (exemplify-eval--quotable-p read)
+                                       "'"))))
             arrstr (concat before arrow after))
       (insert arrstr)
       (when escnl? (exemplify-eval--add-escaped-newline)))))
