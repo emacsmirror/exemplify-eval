@@ -406,7 +406,7 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :custom_id:          news
 :END:
 
-** =0.3.0= (unreleased — not yet tagged)
+** =0.3.0=
 :PROPERTIES:
 :custom_id:          news-0.3.0
 :END:
