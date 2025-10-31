@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2024-09-29
-;; Updated:   2025-03-26
+;; Updated:   2025-10-31
 ;; Keywords:  convenience, lisp
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.0
+;; Package-Version:  0.3-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -73,6 +73,19 @@
 ;;
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;;; Acknowledgments:
+;;
+;; The functions ‘exemplify-eval--s-esc’, ‘exemplify-eval--s-escape’, and
+;; ‘exemplify-eval--s-escape-ws’ were adapted from string-edit.el.
+;;
+;; string-edit
+;;   SPDX-FileCopyrightText:  © 2013 Magnar Sveen
+;;   SPDX-License-Identifier: GPL-3.0-or-later
+;;   Author:                  Magnar Sveen
+;;   Homepage:                <https://github.com/magnars/string-edit.el>
+;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
 
 
 ;;; Code:
@@ -85,8 +98,11 @@
 ;;;; Symbols from other packages
 
 ;; Silence "not known to be defined" compiler warnings
-(declare-function exemplify-align-arrowheads "ext:exemplify-align" (&optional
-                                                                    spacing))
+(declare-function exemplify-align-arrowheads
+                  "ext:exemplify-align" (&optional spacing))
+(declare-function h-h*-cm-str "ext:xht" (table))
+(declare-function h-h*-pp-str "ext:xht" (table))
+(declare-function h-type      "ext:xht" (obj))
 
 
 ;;;; Package metadata
@@ -218,13 +234,16 @@ If the sexp evals to:
 - anything else, use ‘=>’ followed by the regular evaluation, which
   gets quoted if it's either a symbol or a non-lambda cons.
 
-If the sexp spans:
+If the sexp:
 
-- a single line, then put the arrow at the end of that line, and
-  present compact results in a single line.
+- spans a single line, then:
+  - if compact results would fit this line, put them there
+  - otherwise put the arrow at the start of the next line
 
-- multiple lines, then put the arrow at the start of the next line,
-  and pretty-print results (which can thereby span several lines);
+- spans multiple lines, then put the arrow at the start of the next
+  line, and
+  - if compact results would fit this line, put them there
+  - else pretty-print results, which can thereby span several lines
 
 This command can be run from anywhere inside the sexp to be eval'd,
 or from the end of the line where the sexp ends (even if that is
@@ -233,12 +252,15 @@ inside previous evaluation results)."
   (barf-if-buffer-read-only)
   (save-excursion
     (let (1line?  ; is last sexp in a single line?
-          break?  ; should we put the results in the next line?
+          fit1st? ; would the result fit that line?
+          fit2nd? ; would the result fit the next line?
+          break?  ; should we put the result in the next line?
+          escnl?  ; if result is string, add escaped newline to start?
           read    ; eval of last sexp (or error type as string)
-          last    ; last sexp as string
-          slen    ; length of ‘last’ (or of error string)
           xhtp    ; whether to use xht for hash table evaluations
           type    ; if error :err; elif xhtp, the ‘h-type’ of last sexp
+          typof   ; ‘type-of’ read
+          isstr?  ; is it a string?
           before  ; possible space before the arrow
           arrow   ; arrow as string
           after   ; possible space after the arrow, and maybe a [']
@@ -248,35 +270,44 @@ inside previous evaluation results)."
       ;; Check what kind of thing the last sexp is
       (condition-case err
           (setq read (eval-last-sexp nil)
-                last (format "%s" read)  ; str
-                slen (length last)
                 xhtp (exemplify-eval--use-xht-p)
                 type (when xhtp (h-type read)))
         (error (setq read (format "%s" (car err))
-                     slen (length read)
                      type :err)))
       ;; Select arrow and decide whether to put results in next line
       (setq arrow  (pcase type (:err "!!>") (:ht "H=>") (_ "=>"))
-            1line? (exemplify-eval--last-sexp-in-single-line-p)
-            break? (if (not 1line?)
-                       t
-                     (pcase type
-                       (:ht (setq slen (length (h-h*-cm-str read)))))
-                     (let* ((alen (length arrow))
-                            (olen (+ (- (point) (line-beginning-position))
-                                     1 alen 2 slen)))
-                       (> olen (window-width)))))
+            typof  (type-of read)
+            isstr? (eq typof 'string)
+            1line? (exemplify-eval--last-sexp-in-single-line-p))
+      (let* ((alen (length arrow))
+             (slen (length (pcase type
+                             (:err read)
+                             (:ht  (h-h*-cm-str read))
+                             (_    (exemplify-eval--s-esc
+                                    (format "%s" read))))))
+             (2len (+ alen 1 slen 2))
+             (1len (+ 2len (- (point) (line-beginning-position)))))
+        (setq fit1st? (<= 1len (window-width))
+              fit2nd? (<= 2len (window-width))
+              break?  (or  (not 1line?)  (not fit1st?))
+              escnl?  (and isstr? break? (not fit2nd?))))
       ;; Insert sexp
       (save-excursion
         (pcase type
           (:err (insert read))
-          (:ht  (insert (if break? (h-h*-pp-str read) (h-h*-cm-str read))))
-          (_    (if (not break?)
-                    (eval-last-sexp (if (eq (type-of read) 'integer)
-                                        'insert  ; just the integer
-                                      0))        ; do not truncate
-                  (pp-eval-last-sexp 'insert)
-                  (exemplify-eval--chomp)))))
+          (:ht  (insert (if (and break? (not fit2nd?))
+                            (h-h*-pp-str read)
+                          (h-h*-cm-str read))))
+          (_    (cond (isstr?        (if escnl?
+                                         (eval-last-sexp  'insert)
+                                       (pp-eval-last-sexp 'insert)
+                                       (exemplify-eval--chomp)))
+                      ((not break?)  (eval-last-sexp
+                                      (if (eq typof 'integer)
+                                          'insert  ; just the integer
+                                        0)))       ; do not truncate
+                      (:otherwise    (pp-eval-last-sexp 'insert)
+                                     (exemplify-eval--chomp))))))
       ;; Insert arrow string
       (setq before (if break?
                        "\n"
@@ -289,7 +320,8 @@ inside previous evaluation results)."
                              (_ (when (exemplify-eval--quotable-p read)
                                   "'"))))
             arrstr (concat before arrow after))
-      (insert arrstr))))
+      (insert arrstr)
+      (when escnl? (exemplify-eval--add-escaped-newline)))))
 
 ;;;###autoload
 (defun exemplify-eval-arrowify-region ()
@@ -418,6 +450,44 @@ Helper for ‘exemplify-eval-arrowify-region’ and
             (forward-line -1)
           (setq lnb (1+ lnb)))))
     (message "%d sexp%s." num (if (= num 1) "" "s"))))
+
+
+;;;;;; Strings
+
+(defun exemplify-eval--s-esc (str)
+  "Escape blanks in string STR."
+  ;; Adapted from string-edit.el; was: se/string-at-point/escape
+  (with-temp-buffer
+    (insert str)
+    (exemplify-eval--s-escape "\\")
+    (exemplify-eval--s-escape-ws "n" "\n")
+    (exemplify-eval--s-escape-ws "r" "\r")
+    (exemplify-eval--s-escape-ws "t" "\t")
+    (exemplify-eval--s-escape-ws "v" "\v")
+    (exemplify-eval--s-escape "\"")
+    (goto-char (point-min))    (insert "\"")
+    (goto-char (point-max))    (insert "\"")
+    (buffer-substring-no-properties (point-min) (point-max))))
+
+(defun exemplify-eval--s-escape (quote)
+  ;; Adapted from string-edit.el; was: se/escape
+  "Escape quotes of type QUOTE in buffer."
+  (goto-char (point-min))
+  (while (search-forward quote nil t)
+    (replace-match "")
+    (insert "\\" quote)))
+
+(defun exemplify-eval--s-escape-ws (signifier char)
+  ;; Adapted from string-edit.el; was: se/escape-ws
+  "Escape whitespace in buffer given SIGNIFIER and CHAR."
+  (goto-char (point-min))
+  (while (search-forward char nil t)
+    (replace-match "")
+    (insert "\\" signifier)))
+
+(defun exemplify-eval--add-escaped-newline ()
+  "If looking at a string, add escaped newline to its start."
+  (when (looking-at "\"") (forward-char 1) (insert "\\\n")))
 
 
 ;;;;;; Movement
