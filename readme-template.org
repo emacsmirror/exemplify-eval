@@ -257,7 +257,72 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
-** 0.2.0
+** =0.3.0= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.3.0
+:END:
+*** Exemplify-Eval News
+This release improves the display of string results of evaluations.
+**** Enhancements
+***** String results are now better handled
+
+*Up to here*, string results of evaluations were displayed like this:
+
+#+begin_src emacs-lisp
+;;;; #1 — it was weird that backslash escapes were being interpreted here
+(s-join "\n" '("super""cali" "fragi""listic")) => "super
+cali
+fragi
+listic"
+#+end_src
+
+#+begin_src emacs-lisp
+;;;; #2 — sexp in two lines, so arrow in its own line, ok; but why interpret \n here?
+(s-join "\n"
+        '("super""cali" "fragi""listic"))
+=> "super
+cali
+fragi
+listic"
+#+end_src
+
+#+begin_src emacs-lisp
+;;;; #3 — yet *here* it'd have been better to interpret those escaped newlines
+(s-join "\n" (make-list 8 "supercali fragilistic"))
+=> "supercali fragilistic\nsupercali fragilistic\nsupercali fragilistic\nsupercali fragilistic\nsupercali fragilistic\nsupercali fragilistic\nsupercali fragilistic\nsupercali fragilistic"
+#+end_src
+
+*Whereas now* we have this:
+
+#+begin_src emacs-lisp
+;;;; #1 — compact form fits that first line, so we do that
+(s-join "\n" '("super""cali" "fragi""listic")) => "super\ncali\nfragi\nlistic"
+#+end_src
+
+#+begin_src emacs-lisp
+;;;; #2 — compact form fits the arrow line, so we do that
+(s-join "\n"
+        '("super""cali" "fragi""listic"))
+=> "super\ncali\nfragi\nlistic"
+#+end_src
+
+#+begin_src emacs-lisp
+;;;; #3 — it wouldn't fit arrow line, so we interpret newlines and escape start of string
+(s-join "\n" (make-list 8 "supercali fragilistic"))
+=> "\
+supercali fragilistic
+supercali fragilistic
+supercali fragilistic
+supercali fragilistic
+supercali fragilistic
+supercali fragilistic
+supercali fragilistic
+supercali fragilistic"
+#+end_src
+** =0.2.0=
+:PROPERTIES:
+:custom_id:          news-0.2.0
+:END:
 *** Exemplify-Eval News
 This release brings a new customizable variable and the possibility of using the native hash table format in evaluations.
 **** New features
@@ -275,7 +340,10 @@ In Emacs 30, the printed representation of hash tables has been much simplified.
 As a result, using it in evaluations is no longer as noisy and awkward as it used to be.
 
 So although =(h*…)= is still much more compact, the native format is now offered as an alternative.
-** 0.1.0
+** =0.1.0=
+:PROPERTIES:
+:custom_id:          news-0.1.0
+:END:
 *** Release
 
 * License
