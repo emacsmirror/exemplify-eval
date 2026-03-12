@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2024-09-29
-;; Updated:   2025-10-31
+;; Updated:   2026-03-12
 ;; Keywords:  convenience, lisp
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.3.0
+;; Package-Version:  0.4-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -148,7 +148,8 @@ simplified) if this customizable variable is t or nil, respectively:
 If xht cannot be required, this variable will have no effect, and the
 evaluation will fall back to using native format."
   :package-version '(exemplify-eval "0.2.0")
-  :type 'boolean)
+  :type 'boolean
+  :local t)
 
 
 ;;;; Other variables
