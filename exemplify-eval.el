@@ -80,7 +80,6 @@
 ;;
 ;; string-edit
 ;;   SPDX-FileCopyrightText:  © 2013 Magnar Sveen
-;;   SPDX-License-Identifier: GPL-3.0-or-later
 ;;   Author:                  Magnar Sveen
 ;;   Homepage:                <https://github.com/magnars/string-edit.el>
 ;;
