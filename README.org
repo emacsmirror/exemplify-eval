@@ -406,6 +406,18 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :custom_id:          news
 :END:
 
+** =0.4.0= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.4.0
+:END:
+
+*** Exemplify-Eval News
+This release makes a customizable variable buffer-local.
+
+**** Enhancements
+
+***** =exemplify-eval-use-xht= is now buffer local
+
 ** =0.3.0=
 :PROPERTIES:
 :custom_id:          news-0.3.0
