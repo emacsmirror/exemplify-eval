@@ -194,6 +194,60 @@ Alternatively:
 
 =M-x add-file-local-variable RET exemplify-eval-use-xht RET nil RET=
 
+** Wrapped in exemplify-ert
+:PROPERTIES:
+:custom_id:          wrapped-in-exemplify-ert
+:END:
+
+When your expressions are wrapped in =exemplify-ert=, as in here:
+
+#+begin_src emacs-lisp :exports code :eval no
+(exemplify-ert foo
+  (* 6 7)
+  (/ 84 2))
+#+end_src
+
+if you try to =M-x= [[#exemplify-eval-arrowify-region-and-align][exemplify-eval-arrowify-region-and-align]] inside it, you get this:
+
+#+begin_src emacs-lisp :exports code :eval no
+(exemplify-ert foo
+  (* 6 7)  => 42
+  (/ 84 2) => 42)
+#+end_src
+
+Likewise if you try to =M-x= [[#exemplify-eval-arrowify-region-and-align][exemplify-eval-arrowify-sexp]].
+
+So it doesn't go all the way to top-level, which would instead execute the =exemplify-ert= sexp itself, returning this:
+
+#+begin_src emacs-lisp :exports code :eval no
+(exemplify-ert foo
+  (* 6 7)
+  (/ 84 2))
+=> 'foo
+#+end_src
+
+which is not what you wanted.
+
+Two extra notes about that.
+
+First, the first sexp /must/ start in the next line or it won't work.
+
+If you =M-x= [[#exemplify-eval-arrowify-region-and-align][exemplify-eval-arrowify-sexp]] here:
+
+#+begin_src emacs-lisp :exports code :eval no
+(exemplify-ert foo (* 6 7))
+#+end_src
+
+you'll get this:
+
+#+begin_src emacs-lisp :exports code :eval no
+(exemplify-ert foo (* 6 7)) => 'foo
+#+end_src
+
+So put that =(* 6 7)= in the next line to get your =42=. (More details in =exemplify-ert= bug =#6=.)
+
+Second, since =0.5.0= you can extend this behavior to other wrapping macros you might use. See [[#news-0.5.0][News]].
+
 * Installation
 :PROPERTIES:
 :custom_id:          install
