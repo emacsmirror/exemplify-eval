@@ -9,7 +9,7 @@
 ;; Keywords:  convenience, lisp
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.5-git
+;; Package-Version:  0.5.0
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
