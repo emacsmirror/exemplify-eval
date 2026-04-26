@@ -532,7 +532,7 @@ or anywhere in its last line."
     (forward-sexp)))
 
 (defun exemplify-eval--goto-arrow ()
-  "If arrow in this line, go to its beginning."
+  "If arrow is in this line, go to its beginning."
   (let (arrw)
     (save-excursion
       (save-match-data
