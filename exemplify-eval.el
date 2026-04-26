@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2024-09-29
-;; Updated:   2026-03-12
+;; Updated:   2026-04-26
 ;; Keywords:  convenience, lisp
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.4.0
+;; Package-Version:  0.5-git
 ;; Package-Requires: ((emacs "25.1"))
 ;;---------------------------------------------------------------------------
 
@@ -150,6 +150,32 @@ evaluation will fall back to using native format."
   :type 'boolean
   :local t)
 
+(defcustom exemplify-eval-ex-ert-like (list "exemplify-ert")
+  "Exemplify-ert–like top-level functions under which we can eval.
+
+This is a list of strings. Each string represents a function name.
+
+Whenever one of these names show up in the car of the top-level function
+we're at, ‘exemplify-eval-arrowify-sexp’ refrains from going all the way
+to the top: it looks for the beginning at one level below.
+
+In practical terms, what this means is that you can evaluate things that
+are wrapped in macros that evaluate to something else.
+
+- With this, expressions wrapped in these macros evaluate normally, as
+  if they were at top level.
+
+- Without this, you wouldn't be able to evaluate them at all: running
+  ‘exemplify-eval-arrowify-sexp’ anywhere inside it would eval that
+  top-most expression.
+
+The default value has only one item, ‘exemplify-ert’, which is an
+example of such macros. If you use others of similar behavior, you can
+add them to this list."
+  :package-version '(exemplify-eval "0.5.0")
+  :type '(repeat string)
+  :local t)
+
 
 ;;;; Other variables
 ;;;;; Regular expressions
@@ -158,8 +184,6 @@ evaluation will fall back to using native format."
 (defvar exemplify-eval--arrow-rx "\\([[:alnum:]]*=+>\\|!!>\\|~>\\)")
 (defvar exemplify-eval--space-arrow-rx (concat exemplify-eval--space-rx
                                                exemplify-eval--arrow-rx))
-(defvar exemplify-eval--at-ert-sexp-rx (concat "[\s\t]*(" "exemplify-ert"
-                                               exemplify-eval--space-rx))
 (defvar exemplify-eval--at-comments-rx "[\s\t]*\\(;\\|#\\+\\|[\n\r]\\)"
   "Comments, boundaries of org src blocks, and empty lines.")
 
@@ -440,8 +464,8 @@ Helper for ‘exemplify-eval-arrowify-region’ and
         ;; Arrows are also skipped, because they must come from previous
         ;; line's evaluation.
         (unless (or (looking-at exemplify-eval--at-comments-rx)
-                    (looking-at exemplify-eval--at-ert-sexp-rx)
-                    (looking-at exemplify-eval--space-arrow-rx))
+                    (looking-at exemplify-eval--space-arrow-rx)
+                    (exemplify-eval--looking-at-ex-ert-like-p))
           (funcall fun)
           (setq num (1+ num)))
         ;; Deal with bobp case: break loop after eval
@@ -501,7 +525,7 @@ Helper for ‘exemplify-eval-arrowify-region’ and
 The sexp is the one that we're either inside, just before,
 or anywhere in its last line."
   (goto-char (line-beginning-position))
-  (let* ((inside (exemplify-eval--inside-exemplify-ert-p))
+  (let* ((inside (exemplify-eval--inside-ex-ert-like-p))
          (depth  (if inside 1 0)))
     (while (> (car (syntax-ppss)) depth)
       (up-list -1 t t))
@@ -576,11 +600,17 @@ If N is nil, delete 1. If N is negative, delete backward."
                             (backward-sexp)
                             (line-number-at-pos))))
 
-(defun exemplify-eval--inside-exemplify-ert-p ()
+(defun exemplify-eval--inside-ex-ert-like-p ()
   "Whether we're inside an ‘exemplify-ert’ sexp."
   (save-excursion
     (exemplify-eval--goto-top-of-list 'backward)
-    (looking-at exemplify-eval--at-ert-sexp-rx)))
+    (exemplify-eval--looking-at-ex-ert-like-p)))
+
+(defun exemplify-eval--looking-at-ex-ert-like-p ()
+  "Whether we're looking at an exemplify-ert–like sexp."
+  (let* ((ex-str (rx-to-string `(| ,@exemplify-eval-ex-ert-like)))
+         (ex-rx  (concat "[\s\t]*(" ex-str exemplify-eval--space-rx)))
+    (looking-at ex-rx)))
 
 
 ;;;;; See README

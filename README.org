@@ -406,6 +406,24 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :custom_id:          news
 :END:
 
+** =0.5.0= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.5.0
+:END:
+
+*** Exemplify-Eval News
+This release brings a new customizable variable.
+
+**** Enhancements
+
+***** New customizable variable
+
+****** =exemplify-eval-ex-ert-like=
+
+This variable extends the behavior we've had up to here when evaluating expressions wrapped in =exemplify-ert=.
+
+You can now list other function names for which the same thing will happen: expressions wrapped in these functions (which are usually macros) evaluate normally, as if they were at top level.
+
 ** =0.4.0=
 :PROPERTIES:
 :custom_id:          news-0.4.0
